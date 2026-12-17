@@ -114,7 +114,6 @@ final class AppModel {
         voice.apply(audioSettings)
         wireUp()
         observeClients()
-        installPushToTalkMonitors()
     }
 
     // MARK: - Wiring
@@ -575,6 +574,7 @@ final class AppModel {
     /// Returns true when the event is a hotkey of ours and should not reach the app.
     private func handleInputEvent(_ event: NSEvent) -> Bool {
         guard !isRecordingHotkey else { return false }
+        if sheet != nil || showConnectSheet { return false }
         if handleShortcut(event) { return true }
         let isHotkeyEvent = hotkey.isOwnKeyEvent(event)
         if event.type == .keyDown, !event.isARepeat, !isHotkeyEvent || audioSettings.activation != .pushToTalk {
@@ -614,6 +614,10 @@ final class AppModel {
         guard pressed != pushToTalkPressed else { return }
         pushToTalkPressed = pressed
         voice.setPushToTalk(pressed: pressed)
+    }
+    
+    func appDidFinishLaunching() {
+        installPushToTalkMonitors()
     }
 }
 

@@ -39,9 +39,6 @@ struct MainView: View {
             case .moderation(let action, let clientId): ModerationSheet(action: action, clientId: clientId)
             }
         }
-        .onAppear {
-            if model.client.status == .disconnected { model.showConnectSheet = true }
-        }
     }
 
     @ViewBuilder private var content: some View {

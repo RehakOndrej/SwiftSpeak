@@ -18,6 +18,9 @@ struct SwiftSpeakApp: App {
                 .environment(model)
                 .frame(minWidth: 640, minHeight: 520)
                 .onAppear { appDelegate.model = model }
+                .task {
+                         model.showConnectSheet = true
+                     }
         }
         .defaultSize(width: 940, height: 900)
         .commands {
@@ -66,7 +69,11 @@ struct SwiftSpeakApp: App {
 /// Quitting while connected first disconnects cleanly, so others see "disconnected" instead of a timeout.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel?
-
+    
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        model?.appDidFinishLaunching()
+    }
+    
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model, model.client.status == .connected || model.client.status == .connecting else {
             return .terminateNow
@@ -75,6 +82,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await model.disconnectBeforeQuit()
             sender.reply(toApplicationShouldTerminate: true)
         }
+        Task {
+              try? await Task.sleep(for: .seconds(5))
+              NSApp.terminate(nil)
+          }
+        
         return .terminateLater
     }
 }
